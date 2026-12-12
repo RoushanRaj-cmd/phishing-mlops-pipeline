@@ -1,6 +1,7 @@
 """FastAPI inference server for real-time phishing URL classification."""
 
 import os
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List
 
@@ -20,9 +21,16 @@ app = FastAPI(
 )
 
 
+@lru_cache(maxsize=1)
 def _feature_columns() -> List[str]:
     schema = read_yaml_file(SCHEMA_FILE_PATH)
     return [c for c in schema["numerical_columns"] if c != TARGET_COLUMN]
+
+
+@lru_cache(maxsize=2)
+def _load_cached_model(model_path_str: str, mtime_ns: int):
+    del mtime_ns
+    return load_object(model_path_str)
 
 
 class PredictRequest(BaseModel):
@@ -56,7 +64,7 @@ def predict(request: PredictRequest):
     if missing:
         raise HTTPException(status_code=422, detail=f"Missing required features: {missing[:5]}")
 
-    model = load_object(str(MODEL_PATH))
+    model = _load_cached_model(str(MODEL_PATH), MODEL_PATH.stat().st_mtime_ns)
     row_df = pd.DataFrame([[request.features[c] for c in cols]], columns=cols)
     pred = int(model.predict(row_df)[0])
     return PredictResponse(prediction=pred, label="legitimate" if pred == 1 else "phishing")

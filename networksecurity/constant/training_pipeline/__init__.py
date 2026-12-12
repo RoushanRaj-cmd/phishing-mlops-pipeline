@@ -1,18 +1,17 @@
 import os
-import sys
+
 import numpy as np
-import pandas as pd
 
 """
 defining common constant variable for training pipeline
 """
-TARGET_COLUMN="Result"
-PIPELINE_NAME="NetworkSecurity"
-ARTIFACT_DIR="Artifacts"
-FILE_NAME="phisingData.csv"
+TARGET_COLUMN = "Result"
+PIPELINE_NAME = "NetworkSecurity"
+ARTIFACT_DIR = "Artifacts"
+FILE_NAME = "phisingData.csv"
 
-TRAIN_FILE_NAME="train.csv"
-TEST_FILE_NAME="test.csv"
+TRAIN_FILE_NAME = "train.csv"
+TEST_FILE_NAME = "test.csv"
 
 SCHEMA_FILE_PATH = os.path.join("data_schema", "schema.yaml")
 
@@ -42,16 +41,16 @@ PREPROCESSING_OBJECT_FILE_NAME = "preprocessing.pkl"
 """
 Data Transformation related constant start with DATA_TRANSFORMATION VAR NAME
 """
-DATA_TRANSFORMATION_DIR_NAME: str= "data_transformation"
-DATA_TRANSFORMATION_TRANSFORMED_DATA_DIR: str= "transformed"
-DATA_TRANSFORMATION_TRANSFORMED_OBJECT_DIR: str= "transformed_object"
+DATA_TRANSFORMATION_DIR_NAME: str = "data_transformation"
+DATA_TRANSFORMATION_TRANSFORMED_DATA_DIR: str = "transformed"
+DATA_TRANSFORMATION_TRANSFORMED_OBJECT_DIR: str = "transformed_object"
 
 DATA_TRANSFORMATION_TRAIN_FILE: str = "train"
 DATA_TRANSFORMATION_TEST_FILE: str = "test"
 DATA_TRANSFORMATION_OBJECT_FILE: str = "object"
 
-#knn imputer to replace nan values
-DATA_TRANSFORMATION_IMPUTER_PARAMS: dict={
+# knn imputer to replace nan values
+DATA_TRANSFORMATION_IMPUTER_PARAMS: dict = {
     "missing_values": np.nan,
     "n_neighbors": 3,
     "weights": "uniform",

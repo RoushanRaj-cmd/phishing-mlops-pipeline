@@ -1,36 +1,27 @@
-'''
-This setup.py file is an essential part of packaging and
-distributing Python projects. It is used by setuptools 
-(or disutils in older Python versions) to define the configuration 
-of your project, such as the metadata, dependencies and more.
-'''
-from setuptools import find_packages, setup
+"""Package configuration for phishing-mlops-pipeline."""
+
+from pathlib import Path
 from typing import List
 
-def get_requirements()->List[str]:
-    '''
-    This function will return list of requirements.
-    '''
-    requirement_lst:List[str]=[]
-    try:
-        with open('requirements.txt','r') as file:
-            #Read lines
-            lines=file.readlines()
-            #Process each line
-            for line in lines:
-                requirement=line.strip()
-                #ignore empty lines and -e .
-                if requirement and requirement!= '-e .':
-                    requirement_lst.append(requirement)
-    except FileNotFoundError:
-        print("requirements.txt file not found")
+from setuptools import find_packages, setup
 
-    return requirement_lst
+
+def get_requirements() -> List[str]:
+    req_path = Path(__file__).resolve().parent / "requirements.txt"
+    if not req_path.exists():
+        return []
+    return [
+        line.strip()
+        for line in req_path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#") and line.strip() != "-e ."
+    ]
+
 
 setup(
-    name="NetworkSecurity",
-    version='0.0.1',
-    author='Roushan',
-    packages=find_packages,
-    install_requires=get_requirements()
+    name="phishing-mlops-pipeline",
+    version="1.0.0",
+    author="Roushan Raj",
+    author_email="roushanraj6641@gmail.com",
+    packages=find_packages(),
+    install_requires=get_requirements(),
 )

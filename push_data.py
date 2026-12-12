@@ -1,62 +1,50 @@
+"""Utility to upload the local phishing CSV dataset into MongoDB Atlas."""
+
+import json
 import os
 import sys
-import json
-
-from dotenv import load_dotenv
-
-load_dotenv()
-
-MONGO_DB_URL=os.getenv("MONGO_DB_URL")
-print(MONGO_DB_URL)
 
 import certifi
-ca=certifi.where()
-
 import pandas as pd
-import numpy as np
 import pymongo
+from dotenv import load_dotenv
+
 from networksecurity.exception.exception import NetworkSecurityException
 from networksecurity.logging.logger import logging
 
-class NetworkDataExtract():
-    def __init__(self):
+load_dotenv()
+
+
+class NetworkDataExtract:
+    """Converts CSV datasets into JSON records and bulk-inserts them into MongoDB."""
+
+    def csv_to_json_converter(self, file_path: str) -> list[dict]:
         try:
-            pass
-        except Exception as e:
-            raise NetworkSecurityException(e,sys)
-        
-    def csv_to_json_converter(self,file_path):
+            data = pd.read_csv(file_path)
+            data.reset_index(drop=True, inplace=True)
+            return list(json.loads(data.T.to_json()).values())
+        except Exception as exc:
+            raise NetworkSecurityException(exc, sys) from exc
+
+    def insert_data_mongodb(self, records: list[dict], database: str, collection: str) -> int:
         try:
-            data=pd.read_csv(file_path)
-            data.reset_index(drop=True,inplace=True)
-            records=list(json.loads(data.T.to_json()).values())
-            return records
-        except Exception as e:
-            raise NetworkSecurityException(e,sys)
-        
-    def insert_data_mongodb(self,records,database,collection):
-        try:
-            self.database=database
-            self.collection=collection
-            self.records=records
+            mongo_url = os.getenv("MONGO_DB_URL", "").strip()
+            if not mongo_url:
+                raise ValueError("MONGO_DB_URL environment variable is not set.")
+            client = pymongo.MongoClient(mongo_url, tlsCAFile=certifi.where())
+            col = client[database][collection]
+            col.insert_many(records)
+            logging.info("Inserted %d records into %s.%s", len(records), database, collection)
+            return len(records)
+        except Exception as exc:
+            raise NetworkSecurityException(exc, sys) from exc
 
-            self.mongo_client=pymongo.MongoClient(MONGO_DB_URL)
-            self.database=self.mongo_client[database]
 
-            self.collection=self.database[collection]
-            self.collection.insert_many(self.records)
-            return(len(self.records))
-        except Exception as e:
-            raise NetworkSecurityException(e,sys)
-
-if __name__=='__main__':
-    FILE_PATH="Network_Data/phisingData.csv"
-    DATABASE="ROUSHANAI"
-    Collection="NetworkData"
-    networkobj=NetworkDataExtract()
-    records=networkobj.csv_to_json_converter(file_path=FILE_PATH)
-    print(records)
-    no_of_records=networkobj.insert_data_mongodb(records,DATABASE,Collection)
-    print(no_of_records)
-    
-
+if __name__ == "__main__":
+    FILE_PATH = "Network_Data/phisingData.csv"
+    DATABASE = os.getenv("MONGO_DATABASE", "ROUSHANAI")
+    COLLECTION = os.getenv("MONGO_COLLECTION", "NetworkData")
+    extractor = NetworkDataExtract()
+    records = extractor.csv_to_json_converter(file_path=FILE_PATH)
+    inserted = extractor.insert_data_mongodb(records, DATABASE, COLLECTION)
+    print(f"Uploaded {inserted} records to {DATABASE}.{COLLECTION}.")
