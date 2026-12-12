@@ -11,14 +11,20 @@ Modular MLOps training and inference pipeline for binary phishing URL detection 
 ## System Architecture
 
 ```mermaid
+---
+config:
+  flowchart:
+    htmlLabels: false
+    padding: 18
+---
 flowchart TB
-    SRC["1. Data Source<br/>MongoDB Atlas or Local CSV"] --> ING["2. DataIngestion<br/>Feature Store + 80/20 Split"]
-    ING --> VAL["3. DataValidation<br/>Schema Check + KS Drift YAML"]
-    VAL --> TRF["4. DataTransformation<br/>KNNImputer (k=3) Pipeline"]
-    TRF --> TRN["5. ModelTrainer<br/>5 Classifiers + GridSearchCV (F1)"]
-    TRN --> MLF["6a. MLflow Registry<br/>Metrics + Model Signature"]
-    TRN --> ART["6b. Bundled Artifact<br/>final_model/model.pkl"]
-    ART --> API["7. FastAPI Server<br/>POST /predict · GET /health"]
+    SRC["1. Data Source\nMongoDB or CSV"] --> ING["2. DataIngestion\nFeature Store & Split"]
+    ING --> VAL["3. DataValidation\nSchema & KS Drift"]
+    VAL --> TRF["4. Transformation\nKNNImputer (k=3)"]
+    TRF --> TRN["5. ModelTrainer\n5 Classifiers (F1)"]
+    TRN --> MLF["6a. MLflow Registry\nMetrics & Signature"]
+    TRN --> ART["6b. Saved Bundle\nfinal_model/model.pkl"]
+    ART --> API["7. FastAPI Server\n/predict & /health"]
 ```
 
 ---
