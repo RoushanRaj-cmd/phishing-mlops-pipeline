@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pytest ruff pandas numpy scikit-learn scipy pyyaml python-dotenv fastapi httpx pydantic
+      - name: Lint with ruff
+        run: ruff check app.py main.py networksecurity/components/data_ingestion.py networksecurity/components/data_validation.py networksecurity/components/model_trainer.py networksecurity/utils/main_utils/utils.py tests
+      - name: Run end-to-end MLOps pipeline & API tests
+        run: pytest -v
